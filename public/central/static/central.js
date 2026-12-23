@@ -88,7 +88,7 @@ el('initialPublish').onclick=async()=>{
  }catch(e){cloudMessage(e.message)}finally{el('initialPublish').disabled=false}
 };
 el('cloudRefresh').onclick=async()=>{try{if(connectorPaired){await syncCloud();startWorkArea();if(workLoaded&&typeof loadApprovalOptions==='function')await loadApprovalOptions()}else await readCloud();renderRecords();cloudMessage('Shared master is current.')}catch(e){cloudMessage(e.message)}};
-async function beforeAnalyze(){await syncCloud();batchMasterVersion=cloudState.version;if(typeof loadApprovalOptions==='function')await loadApprovalOptions();}
+async function beforeAnalyze(){batchMasterVersion=null;await syncCloud();const revision=cloudState.version;if(typeof loadApprovalOptions==='function')await loadApprovalOptions();return revision;}
 async function beforeDraft(){await syncCloud();if(batchMasterVersion!==cloudState.version)throw Error('Master contacts changed after analysis. Re-analyze work orders before creating drafts.');}
 async function stageCentralResult(token,expected){
  const merged=await connectorJSON('/api/master/central-stage-result',{token});const copy=structuredClone(cloudState.payload);copy[merged.group]=merged.rows;
